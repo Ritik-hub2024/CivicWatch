@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Root temporary adb test screenshots
+/*.png
+backend_pc2/__pycache__/

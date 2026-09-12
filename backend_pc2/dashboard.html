@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CivicWatch Authority Command Center · Municipal Operations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Leaflet Map CSS & JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<style>
+:root {
+  --navy-950: #060913;
+  --navy-900: #0b1120;
+  --navy-800: #131c31;
+  --navy-700: #1e293b;
+  --blue-primary: #2563eb;
+  --blue-glow: #3b82f6;
+  --cyan-accent: #06b6d4;
+  --green-status: #10b981;
+  --amber-status: #f59e0b;
+  --red-critical: #ef4444;
+  --purple-action: #8b5cf6;
+  --border-glass: rgba(255, 255, 255, 0.09);
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--navy-950);
+  color: var(--text-main);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+}
+header {
+  height: 70px;
+  background: rgba(11, 17, 32, 0.85);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border-glass);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #2563eb, #06b6d4);
+  display: grid;
+  place-items: center;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  color: white;
+  box-shadow: 0 0 20px rgba(37, 99, 235, 0.4);
+}
+.brand-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+.brand-title span { color: var(--cyan-accent); font-weight: 500; font-size: 13px; margin-left: 6px; padding: 2px 8px; border-radius: 99px; background: rgba(6, 182, 212, 0.12); border: 1px solid rgba(6, 182, 212, 0.3); }
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+  font-size: 12px;
+  font-weight: 600;
+  color: #34d399;
+}
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 10px #10b981;
+  animation: pulse 1.8s infinite;
+}
+@keyframes pulse {
+  0% { transform: scale(0.9); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.5; }
+  100% { transform: scale(0.9); opacity: 1; }
+}
+
+.main-container {
+  display: flex;
+  flex: 1;
+  height: calc(100vh - 70px);
+}
+
+/* Sidebar Stats & Feeds */
+.sidebar {
+  width: 480px;
+  background: var(--navy-900);
+  border-right: 1px solid var(--border-glass);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 16px;
+  border-bottom: 1px solid var(--border-glass);
+  background: rgba(19, 28, 49, 0.5);
+}
+.stat-card {
+  background: var(--navy-800);
+  border: 1px solid var(--border-glass);
+  border-radius: 12px;
+  padding: 10px;
+  text-align: center;
+}
+.stat-value {
+  font-family: 'Outfit', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+.stat-label {
+  font-size: 10px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+/* Filter controls */
+.controls-bar {
+  padding: 12px 16px;
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-glass);
+}
+.search-box {
+  flex: 1;
+  position: relative;
+}
+.search-box input {
+  width: 100%;
+  padding: 8px 12px 8px 32px;
+  border-radius: 8px;
+  border: 1px solid var(--border-glass);
+  background: var(--navy-800);
+  color: white;
+  font-size: 12px;
+  outline: none;
+}
+.search-box input:focus {
+  border-color: var(--blue-primary);
+}
+.search-box svg {
+  position: absolute;
+  left: 10px;
+  top: 9px;
+  width: 14px;
+  height: 14px;
+  fill: var(--text-muted);
+}
+select.filter-select {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-glass);
+  background: var(--navy-800);
+  color: white;
+  font-size: 12px;
+  outline: none;
+  cursor: pointer;
+}
+
+/* Complaint Feed List */
+.feed-header {
+  padding: 12px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(19, 28, 49, 0.3);
+}
+.complaint-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.complaint-list::-webkit-scrollbar {
+  width: 6px;
+}
+.complaint-list::-webkit-scrollbar-thumb {
+  background: var(--navy-700);
+  border-radius: 3px;
+}
+
+.complaint-card {
+  background: var(--navy-800);
+  border: 1px solid var(--border-glass);
+  border-radius: 14px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+}
+.complaint-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(37, 99, 235, 0.4);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+.complaint-card.active {
+  border-color: var(--blue-primary);
+  background: #18233c;
+}
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 6px;
+}
+.card-id {
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--cyan-accent);
+}
+.badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 6px;
+  text-transform: uppercase;
+}
+.badge-critical { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+.badge-high { background: rgba(245, 158, 11, 0.15); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.3); }
+.badge-medium { background: rgba(59, 130, 246, 0.15); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
+.badge-low { background: rgba(148, 163, 184, 0.15); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.3); }
+
+.card-title {
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 1.4;
+  margin-bottom: 8px;
+  color: #f1f5f9;
+}
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.ai-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #a78bfa;
+  font-weight: 600;
+}
+
+/* Map & Details Area */
+.content-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+#map-view {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  background: #0d1527;
+}
+
+/* Slide-in Detail Drawer */
+.detail-drawer {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: 16px;
+  width: 440px;
+  background: rgba(11, 17, 32, 0.95);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--border-glass);
+  border-radius: 20px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+  transform: translateX(120%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+}
+.detail-drawer.open {
+  transform: translateX(0);
+}
+.drawer-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-glass);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.drawer-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 18px;
+}
+.drawer-body {
+  padding: 20px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.action-panel {
+  padding: 16px 20px;
+  border-top: 1px solid var(--border-glass);
+  display: flex;
+  gap: 10px;
+  background: var(--navy-900);
+}
+.btn {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: none;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: opacity 0.2s;
+}
+.btn:hover { opacity: 0.9; }
+.btn-primary { background: var(--blue-primary); color: white; }
+.btn-success { background: var(--green-status); color: white; }
+.btn-outline { background: transparent; border: 1px solid var(--border-glass); color: white; }
+
+.section-box {
+  background: var(--navy-800);
+  border: 1px solid var(--border-glass);
+  border-radius: 14px;
+  padding: 14px;
+}
+.section-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">CW</div>
+    <div>
+      <div class="brand-title">CivicWatch Authority <span>Operations v2.0</span></div>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <div class="live-pill">
+      <div class="pulse-dot"></div>
+      <span id="sync-status">Live Connected to Mobile App</span>
+    </div>
+    <button class="btn btn-outline" onclick="loadComplaints()" style="padding: 6px 12px; font-size: 11px;">
+      ↻ Refresh
+    </button>
+  </div>
+</header>
+
+<div class="main-container">
+  <!-- Sidebar Feed -->
+  <aside class="sidebar">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-total">0</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: #ef4444;" id="stat-critical">0</div>
+        <div class="stat-label">Critical</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: #60a5fa;" id="stat-progress">0</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" style="color: #10b981;" id="stat-resolved">0</div>
+        <div class="stat-label">Resolved</div>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+        <input type="text" id="search-input" placeholder="Search by Ward, ID, or Issue..." oninput="filterComplaints()">
+      </div>
+      <select class="filter-select" id="status-filter" onchange="filterComplaints()">
+        <option value="ALL">All Statuses</option>
+        <option value="Submitted">Submitted</option>
+        <option value="InProgress">In Progress</option>
+        <option value="Assigned">Assigned</option>
+        <option value="Resolved">Resolved</option>
+        <option value="Verified">Verified</option>
+      </select>
+    </div>
+
+    <div class="feed-header">
+      <span>INCIDENT DISPATCH QUEUE</span>
+      <span id="queue-count">0 items</span>
+    </div>
+
+    <div class="complaint-list" id="complaint-list">
+      <!-- Injected by JavaScript -->
+    </div>
+  </aside>
+
+  <!-- Interactive Map & Drawer -->
+  <main class="content-area">
+    <div id="map-view"></div>
+
+    <!-- Details Drawer -->
+    <div class="detail-drawer" id="detail-drawer">
+      <div class="drawer-header">
+        <div>
+          <span class="card-id" id="drawer-id">CW-2026-XXXX</span>
+          <div style="font-size: 14px; font-weight: 700; margin-top: 2px;" id="drawer-title">Complaint Title</div>
+        </div>
+        <button class="drawer-close" onclick="closeDrawer()">✕</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="section-box">
+          <div class="section-title">AI Vision Inspection (Gemini 1.5 Flash)</div>
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <span style="font-size: 13px; font-weight: 600;">Evidence Confidence</span>
+            <span style="font-size: 14px; font-weight: 800; color: #34d399;" id="drawer-confidence">95%</span>
+          </div>
+          <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5;" id="drawer-ai-reason">
+            Verified hazard evidence against municipal criteria.
+          </p>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">Location & Municipal Ward</div>
+          <div style="font-weight: 600; font-size: 13px;" id="drawer-locality">Andheri West, Mumbai</div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;" id="drawer-ward">Ward K-West</div>
+          <div style="font-size: 11px; font-family: monospace; color: var(--cyan-accent); margin-top: 4px;" id="drawer-coords">19.0760° N, 72.8777° E</div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-title">Citizen Description</div>
+          <p style="font-size: 12px; line-height: 1.5;" id="drawer-desc">No description provided.</p>
+        </div>
+      </div>
+
+      <div class="action-panel">
+        <button class="btn btn-outline" id="btn-assign" onclick="updateStatus('Assigned')">Assign Crew</button>
+        <button class="btn btn-primary" id="btn-progress" onclick="updateStatus('InProgress')">In Progress</button>
+        <button class="btn btn-success" id="btn-resolve" onclick="updateStatus('Resolved')">Mark Resolved</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+let allComplaints = [];
+let selectedComplaintId = null;
+let map, markersLayer;
+
+// Initialize Leaflet Map
+function initMap() {
+  map = L.map('map-view').setView([19.0760, 72.8777], 12);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+    attribution: '© OpenStreetMap © CARTO',
+    maxZoom: 19
+  }).addTo(map);
+
+  markersLayer = L.layerGroup().addTo(map);
+}
+
+// Fetch complaints from local FastAPI
+async function loadComplaints() {
+  try {
+    const res = await fetch('/api/complaints', {
+      headers: { 'ngrok-skip-browser-warning': 'true' }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    allComplaints = await res.json();
+    updateStats();
+    filterComplaints();
+    updateMapPins();
+    document.getElementById('sync-status').innerText = 'Live Connected (' + new Date().toLocaleTimeString() + ')';
+  } catch (err) {
+    console.error('Error fetching complaints:', err);
+    document.getElementById('sync-status').innerText = 'Sync Warning: Retrying...';
+  }
+}
+
+function updateStats() {
+  document.getElementById('stat-total').innerText = allComplaints.length;
+  document.getElementById('stat-critical').innerText = allComplaints.filter(c => c.severity === 'Critical' || c.priority === 'Emergency').length;
+  document.getElementById('stat-progress').innerText = allComplaints.filter(c => c.status === 'InProgress' || c.status === 'Assigned').length;
+  document.getElementById('stat-resolved').innerText = allComplaints.filter(c => c.status === 'Resolved' || c.status === 'Verified').length;
+}
+
+function filterComplaints() {
+  const query = document.getElementById('search-input').value.toLowerCase();
+  const status = document.getElementById('status-filter').value;
+
+  const filtered = allComplaints.filter(c => {
+    const matchesQuery = c.title.toLowerCase().includes(query) || 
+                         c.ward.toLowerCase().includes(query) || 
+                         c.id.toLowerCase().includes(query);
+    const matchesStatus = (status === 'ALL') || (c.status === status);
+    return matchesQuery && matchesStatus;
+  });
+
+  renderList(filtered);
+}
+
+function renderList(list) {
+  const container = document.getElementById('complaint-list');
+  document.getElementById('queue-count').innerText = `${list.length} items`;
+  container.innerHTML = '';
+
+  if (list.length === 0) {
+    container.innerHTML = '<div style="text-align: center; padding: 40px; color: #64748b; font-size: 13px;">No complaints match this filter.</div>';
+    return;
+  }
+
+  list.forEach(c => {
+    const card = document.createElement('div');
+    card.className = `complaint-card ${selectedComplaintId === c.id ? 'active' : ''}`;
+    card.onclick = () => selectComplaint(c);
+
+    let badgeClass = 'badge-medium';
+    if (c.severity === 'Critical' || c.priority === 'Emergency') badgeClass = 'badge-critical';
+    else if (c.severity === 'High') badgeClass = 'badge-high';
+    else if (c.severity === 'Low') badgeClass = 'badge-low';
+
+    card.innerHTML = `
+      <div class="card-top">
+        <span class="card-id">${c.id}</span>
+        <span class="badge ${badgeClass}">${c.status}</span>
+      </div>
+      <div class="card-title">${c.title}</div>
+      <div class="card-meta">
+        <span>📍 ${c.ward || 'Municipal Ward'}</span>
+        <span class="ai-tag">✦ AI ${(c.aiConfidence * 100).toFixed(0)}%</span>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function selectComplaint(c) {
+  selectedComplaintId = c.id;
+  document.getElementById('drawer-id').innerText = c.id;
+  document.getElementById('drawer-title').innerText = c.title;
+  document.getElementById('drawer-confidence').innerText = `${(c.aiConfidence * 100).toFixed(0)}%`;
+  document.getElementById('drawer-ai-reason').innerText = c.aiTransparencyReason || 'Hazard verified by automated vision inspection model.';
+  document.getElementById('drawer-locality').innerText = c.locality || 'Municipal Zone';
+  document.getElementById('drawer-ward').innerText = c.ward || 'Ward K-West';
+  document.getElementById('drawer-coords').innerText = `${c.latitude.toFixed(4)}° N, ${c.longitude.toFixed(4)}° E`;
+  document.getElementById('drawer-desc').innerText = c.description || 'No detailed citizen description provided.';
+
+  document.getElementById('detail-drawer').classList.add('open');
+
+  // Pan map to location
+  if (map && c.latitude && c.longitude) {
+    map.flyTo([c.latitude, c.longitude], 15, { animate: true });
+  }
+
+  filterComplaints();
+}
+
+function closeDrawer() {
+  document.getElementById('detail-drawer').classList.remove('open');
+  selectedComplaintId = null;
+  filterComplaints();
+}
+
+function updateMapPins() {
+  if (!map || !markersLayer) return;
+  markersLayer.clearLayers();
+
+  allComplaints.forEach(c => {
+    if (c.latitude && c.longitude) {
+      const marker = L.circleMarker([c.latitude, c.longitude], {
+        radius: 8,
+        fillColor: (c.severity === 'Critical' || c.priority === 'Emergency') ? '#ef4444' : '#2563eb',
+        color: '#fff',
+        weight: 2,
+        opacity: 1,
+        fillOpacity: 0.85
+      }).addTo(markersLayer);
+
+      marker.bindPopup(`<b>${c.title}</b><br><small>${c.ward} · ${c.status}</small>`);
+      marker.on('click', () => selectComplaint(c));
+    }
+  });
+}
+
+async function updateStatus(newStatus) {
+  if (!selectedComplaintId) return;
+  try {
+    const res = await fetch(`/api/complaints/${selectedComplaintId}/status?status=${newStatus}`, {
+      method: 'PUT'
+    });
+    if (res.ok) {
+      loadComplaints();
+    }
+  } catch (e) {
+    console.error('Error updating status:', e);
+  }
+}
+
+// Auto-poll every 3 seconds for zero-latency sync with mobile app
+window.addEventListener('DOMContentLoaded', () => {
+  initMap();
+  loadComplaints();
+  setInterval(loadComplaints, 3000);
+});
+</script>
+</body>
+</html>

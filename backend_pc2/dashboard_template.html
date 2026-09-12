@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>CivicWatch — See it. Report it. Fix it.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,500,0,0" rel="stylesheet">
+<style>
+:root{
+ --blue:#2563eb;--blue2:#1d4ed8;--navy:#0f172a;--bg:#f4f7fb;--card:#fff;--muted:#64748b;
+ --line:#e7edf5;--green:#16a34a;--orange:#f59e0b;--red:#dc2626;--purple:#7c3aed;
+ --shadow:0 18px 55px rgba(15,23,42,.10);--radius:22px;
+}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,system-ui,sans-serif;background:#dfe7f2;color:var(--navy)}
+button,input,textarea,select{font:inherit}button{border:0;cursor:pointer}
+body{display:flex;justify-content:center}
+.app{width:min(100%,430px);min-height:100vh;background:var(--bg);position:relative;overflow:hidden;box-shadow:0 0 70px rgba(15,23,42,.18)}
+@media(min-width:600px){.app{margin:22px 0;min-height:844px;height:calc(100vh - 44px);border-radius:38px;box-shadow:0 30px 90px rgba(15,23,42,.25)}}
+.status{height:30px;padding:7px 18px 0;display:flex;justify-content:space-between;font-size:11px;font-weight:700;background:var(--card);position:relative;z-index:20}
+.status .icons{display:flex;gap:5px}.material-symbols-rounded{font-size:20px;vertical-align:middle}
+.screen{height:calc(100vh - 30px);overflow:auto;padding-bottom:94px;scroll-behavior:smooth}.screen::-webkit-scrollbar{display:none}
+.view{display:none;animation:rise .28s ease}.view.active{display:block}@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.header{padding:22px 20px 16px;display:flex;align-items:center;justify-content:space-between}
+.eyebrow{font-size:12px;color:var(--muted);font-weight:600}.title{font-size:26px;line-height:1.12;font-weight:800;letter-spacing:-.7px;margin-top:4px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#60a5fa);color:white;display:grid;place-items:center;font-weight:800;box-shadow:0 7px 18px rgba(37,99,235,.25)}
+.icon-btn{width:42px;height:42px;border-radius:14px;background:var(--card);color:var(--navy);display:grid;place-items:center;border:1px solid var(--line);position:relative}
+.badge{position:absolute;right:-2px;top:-3px;background:var(--red);color:#fff;font-size:9px;min-width:17px;height:17px;border-radius:99px;display:grid;place-items:center;border:2px solid white}
+.pad{padding:0 18px}.hero{margin:3px 18px 18px;padding:23px;border-radius:27px;background:linear-gradient(135deg,#173b91 0%,#2563eb 55%,#3b82f6 100%);color:#fff;position:relative;overflow:hidden;box-shadow:0 18px 35px rgba(37,99,235,.25)}
+.hero:after{content:"";position:absolute;width:180px;height:180px;border:1px solid rgba(255,255,255,.16);border-radius:50%;right:-70px;top:-70px;box-shadow:0 0 0 28px rgba(255,255,255,.04),0 0 0 56px rgba(255,255,255,.025)}
+.hero h2{font-size:24px;margin:0 0 8px;letter-spacing:-.5px;position:relative;z-index:2}.hero p{font-size:13px;line-height:1.55;opacity:.88;max-width:270px;position:relative;z-index:2}
+.primary{background:#fff;color:var(--blue);padding:13px 17px;border-radius:14px;font-weight:800;display:inline-flex;align-items:center;gap:7px;margin-top:8px;position:relative;z-index:2;box-shadow:0 7px 18px rgba(0,0,0,.12)}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 18px 11px}.section-head h3{margin:0;font-size:15px}.link{font-size:12px;color:var(--blue);font-weight:700;background:none}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:0 18px}.quick button{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:13px 6px;text-align:center;color:var(--navy);transition:.18s;box-shadow:0 4px 14px rgba(15,23,42,.035)}.quick button:active,.card:active,.primary:active{transform:scale(.98)}
+.quick .ico{width:40px;height:40px;border-radius:13px;margin:auto;display:grid;place-items:center;background:#eef4ff;color:var(--blue)}.quick span:last-child{font-size:10px;font-weight:700;display:block;margin-top:7px}
+.health{margin:0 18px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:17px;box-shadow:0 6px 22px rgba(15,23,42,.04)}
+.healthtop{display:flex;justify-content:space-between;align-items:center}.healthtop b{font-size:13px}.good{font-size:11px;color:var(--green);font-weight:800;background:#ecfdf3;padding:6px 9px;border-radius:9px}
+.healthbody{display:flex;align-items:center;gap:18px;margin-top:13px}.ring{width:78px;height:78px;border-radius:50%;background:conic-gradient(var(--blue) 0 87%,#e8eef7 87%);display:grid;place-items:center;position:relative}.ring:after{content:"";position:absolute;width:60px;height:60px;background:white;border-radius:50%}.ring strong{position:relative;z-index:1;font-size:19px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);flex:1;gap:6px}.stat b{font-size:16px}.stat span{display:block;font-size:9px;color:var(--muted);margin-top:3px}.trend{font-size:10px;color:var(--green);font-weight:700;margin-top:7px}
+.cards{padding:0 18px;display:grid;gap:10px}.card{background:var(--card);border:1px solid var(--line);border-radius:19px;padding:13px;display:flex;gap:11px;align-items:center;box-shadow:0 5px 18px rgba(15,23,42,.035);transition:.18s}.thumb{width:57px;height:57px;border-radius:14px;object-fit:cover;background:#eaf0f7}.catico{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:#eef4ff;color:var(--blue);flex:none}.cardmain{min-width:0;flex:1}.cardmain b{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{font-size:10px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.statuschip{display:inline-flex;margin-top:7px;padding:4px 7px;border-radius:7px;font-size:9px;font-weight:800}.review{background:#fff7e8;color:#b45309}.assigned{background:#f3eefe;color:#6d28d9}.resolved{background:#ecfdf3;color:#15803d}.reported{background:#eff6ff;color:#1d4ed8}.ai{font-size:9px;color:var(--muted);margin-left:5px}
+.bottom{position:absolute;bottom:0;left:0;right:0;height:76px;background:rgba(255,255,255,.94);backdrop-filter:blur(20px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:30}.nav{background:none;color:#94a3b8;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px;font-weight:700}.nav .material-symbols-rounded{font-size:22px}.nav.active{color:var(--blue)}.nav.active .material-symbols-rounded{font-variation-settings:'FILL' 1}
+.search{margin:0 18px 12px;background:var(--card);border:1px solid var(--line);height:45px;border-radius:14px;display:flex;align-items:center;padding:0 12px;gap:8px}.search input{border:0;outline:0;background:none;width:100%;font-size:12px;color:var(--navy)}.search .material-symbols-rounded{color:#94a3b8}
+.chips{display:flex;gap:7px;overflow:auto;padding:0 18px 4px}.chips::-webkit-scrollbar{display:none}.chip{padding:8px 12px;border-radius:99px;background:var(--card);border:1px solid var(--line);white-space:nowrap;font-size:10px;font-weight:700;color:var(--muted)}.chip.active{background:var(--navy);color:white;border-color:var(--navy)}
+.mapbox{margin:0 14px;height:500px;border-radius:25px;overflow:hidden;position:relative;background:linear-gradient(135deg,#dce8d9,#f2e8d2);border:1px solid var(--line);background-image:linear-gradient(35deg,transparent 47%,rgba(255,255,255,.9) 48%,rgba(255,255,255,.9) 51%,transparent 52%),linear-gradient(110deg,transparent 46%,rgba(255,255,255,.75) 47%,rgba(255,255,255,.75) 49%,transparent 50%);background-size:120px 100px,170px 140px}.maproad{position:absolute;background:rgba(255,255,255,.85);height:9px;width:130%;transform:rotate(-16deg);top:42%;left:-10%;box-shadow:0 0 0 2px rgba(180,190,185,.15)}.maproad.r2{top:61%;transform:rotate(18deg);height:7px}.maproad.r3{top:20%;transform:rotate(3deg);height:6px}.marker{position:absolute;width:32px;height:32px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:grid;place-items:center;box-shadow:0 5px 12px rgba(15,23,42,.22);border:3px solid white}.marker i{transform:rotate(45deg);color:white;font-size:15px}.m1{left:24%;top:35%;background:#2563eb}.m2{left:67%;top:28%;background:#f59e0b}.m3{left:52%;top:56%;background:#7c3aed}.m4{left:78%;top:69%;background:#16a34a}.mapsearch{position:absolute;top:14px;left:14px;right:14px;background:white;height:44px;border-radius:14px;display:flex;align-items:center;padding:0 13px;box-shadow:0 7px 22px rgba(15,23,42,.12);font-size:11px;font-weight:600;color:#64748b}.mapfilter{position:absolute;right:14px;top:67px;width:40px;height:40px;border-radius:13px;background:white;display:grid;place-items:center;box-shadow:0 7px 22px rgba(15,23,42,.12)}.sheet{position:absolute;bottom:12px;left:12px;right:12px;background:rgba(255,255,255,.96);border-radius:20px;padding:13px;box-shadow:0 10px 30px rgba(15,23,42,.15)}.sheet h4{margin:0 0 9px;font-size:12px}.near{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.near div{background:#f7f9fc;border-radius:12px;padding:9px 7px}.near b{font-size:10px}.near span{display:block;font-size:8px;color:#64748b;margin-top:3px}
+.profilehero{margin:0 18px;background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;text-align:center}.bigavatar{width:76px;height:76px;margin:auto;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#1e40af,#60a5fa);color:white;font-size:25px;font-weight:800;box-shadow:0 10px 25px rgba(37,99,235,.22)}.profilehero h2{margin:11px 0 3px;font-size:19px}.profilehero p{margin:0;color:var(--muted);font-size:10px}.profile-stats{display:grid;grid-template-columns:repeat(3,1fr);margin-top:17px;border-top:1px solid var(--line);padding-top:14px}.profile-stats b{font-size:17px}.profile-stats span{display:block;font-size:9px;color:var(--muted);margin-top:3px}.settings{margin:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}.setting{width:100%;background:none;padding:14px;display:flex;align-items:center;gap:12px;text-align:left;border-bottom:1px solid var(--line);color:var(--navy)}.setting:last-child{border:0}.setting .sicon{width:35px;height:35px;border-radius:11px;background:#f0f5ff;color:var(--blue);display:grid;place-items:center}.setting span:nth-child(2){font-size:11px;font-weight:700;flex:1}.setting .arrow{color:#94a3b8}
+.report-shell{padding:0 18px}.backrow{display:flex;align-items:center;gap:8px;padding:15px 18px}.backrow button{background:none;width:36px;height:36px;border-radius:12px}.backrow h2{margin:0;font-size:17px}.steps{display:flex;align-items:center;padding:0 18px 16px}.step{display:flex;align-items:center;flex:1}.dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#e8eef7;color:#94a3b8;font-size:9px;font-weight:800}.step.done .dot,.step.current .dot{background:var(--blue);color:#fff}.line{height:2px;background:#e4eaf2;flex:1;margin:0 3px}.step.done .line{background:var(--blue)}.step:last-child{flex:0}.report-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}.report-card h3{font-size:18px;margin:0 0 5px}.report-card p{font-size:11px;color:var(--muted);line-height:1.5}.category-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.category{background:var(--card);border:1px solid var(--line);padding:16px 13px;border-radius:19px;text-align:left;min-height:130px;transition:.18s}.category:active{transform:scale(.98)}.category .material-symbols-rounded{width:42px;height:42px;border-radius:13px;background:#eef4ff;color:var(--blue);display:grid;place-items:center;margin-bottom:15px}.category b{font-size:12px}.category small{display:block;color:var(--muted);font-size:9px;line-height:1.4;margin-top:5px}
+.camera{margin:0 18px;border-radius:25px;height:410px;background:#111827;overflow:hidden;position:relative;display:grid;place-items:center;color:white}.camera video,.camera img{width:100%;height:100%;object-fit:cover;display:none}.camera.live video{display:block}.camera.hasimage img{display:block}.camera .scan{position:absolute;inset:28px;border:1px solid rgba(255,255,255,.4);border-radius:20px;box-shadow:0 0 0 999px rgba(0,0,0,.08)}.camera .scan:before,.camera .scan:after{content:"";position:absolute;width:35px;height:35px;border-color:#fff;border-style:solid}.camera .scan:before{left:-1px;top:-1px;border-width:3px 0 0 3px}.camera .scan:after{right:-1px;bottom:-1px;border-width:0 3px 3px 0}.camera-center{position:absolute;text-align:center;opacity:.8}.camera-center .material-symbols-rounded{font-size:48px}.camtop{position:absolute;top:13px;left:13px;right:13px;display:flex;justify-content:space-between;z-index:3}.circle{width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.35);color:white;display:grid;place-items:center}.camcontrols{display:flex;justify-content:space-around;align-items:center;padding:18px}.shutter{width:66px;height:66px;border-radius:50%;background:white;border:5px solid #cbd5e1;box-shadow:0 0 0 4px rgba(255,255,255,.2)}.evidence-actions{display:flex;gap:10px}.secondary{flex:1;padding:13px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700;color:var(--navy)}.fullprimary{width:100%;padding:14px;border-radius:14px;background:var(--blue);color:white;font-weight:800;box-shadow:0 9px 20px rgba(37,99,235,.22)}
+textarea,input,select{width:100%;border:1px solid var(--line);background:var(--card);border-radius:14px;padding:13px;outline:none;font-size:12px}textarea{min-height:125px;resize:none}.field{margin-bottom:12px}.field label{display:block;font-size:10px;font-weight:800;margin:0 0 6px}.severity{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.sev{padding:10px 3px;border:1px solid var(--line);background:var(--card);border-radius:12px;font-size:9px;font-weight:800}.sev.active{background:var(--navy);color:white}
+.locbox{height:245px;border-radius:21px;background:linear-gradient(135deg,#d9ead4,#e9e1c8);position:relative;overflow:hidden;margin-bottom:13px}.locbox:before,.locbox:after{content:"";position:absolute;background:white;height:8px;width:130%;left:-10%;opacity:.85}.locbox:before{top:40%;transform:rotate(15deg)}.locbox:after{top:66%;transform:rotate(-12deg)}.locpin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);width:42px;height:42px;border-radius:50% 50% 50% 0;background:var(--blue);border:4px solid white;transform-origin:center;rotate:-45deg;box-shadow:0 8px 18px rgba(37,99,235,.3)}.locpin:after{content:"";position:absolute;width:10px;height:10px;background:white;border-radius:50%;left:12px;top:12px}.locationinfo{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}.locationinfo b{font-size:12px}.locationinfo span{display:block;font-size:10px;color:var(--muted);margin-top:4px}.aiwrap{text-align:center;padding:15px}.aiorb{width:100px;height:100px;border-radius:50%;margin:10px auto 20px;background:radial-gradient(circle,#60a5fa 0 8%,#2563eb 9% 35%,#dbeafe 36% 40%,transparent 41%);box-shadow:0 0 0 15px rgba(37,99,235,.06),0 0 45px rgba(37,99,235,.25);animation:pulse 1.6s infinite}@keyframes pulse{50%{transform:scale(1.05);box-shadow:0 0 0 24px rgba(37,99,235,.04),0 0 55px rgba(37,99,235,.18)}}.checks{background:var(--card);border:1px solid var(--line);border-radius:18px;text-align:left;overflow:hidden}.check{padding:12px 14px;border-bottom:1px solid var(--line);font-size:10px;display:flex;gap:9px;align-items:center}.check:last-child{border:0}.check .ok{color:var(--green)}.confidence{margin-top:15px;background:#eff6ff;border-radius:18px;padding:15px}.confidence strong{font-size:28px;color:var(--blue)}.success{text-align:center;padding:50px 24px}.successmark{width:88px;height:88px;border-radius:50%;background:#dcfce7;color:var(--green);display:grid;place-items:center;margin:auto;animation:pop .45s ease}.successmark .material-symbols-rounded{font-size:48px}@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}.idbox{margin:22px 0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}.idbox span{font-size:9px;color:var(--muted)}.idbox b{display:block;font-size:18px;margin-top:4px;letter-spacing:1px}
+.timeline{margin-top:18px}.tl{display:flex;gap:12px;position:relative;padding-bottom:18px}.tl:last-child{padding-bottom:0}.tl:before{content:"";position:absolute;left:9px;top:20px;bottom:0;width:2px;background:#dbe4ef}.tl:last-child:before{display:none}.tl .tdot{width:20px;height:20px;border-radius:50%;background:var(--blue);border:4px solid #dbeafe;z-index:1;flex:none}.tl b{font-size:11px}.tl span{display:block;font-size:9px;color:var(--muted);margin-top:3px}
+.activity{margin:0 18px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}.act{display:flex;gap:11px;padding:14px;border-bottom:1px solid var(--line)}.act:last-child{border:0}.acticon{width:38px;height:38px;border-radius:12px;background:#ecfdf3;color:var(--green);display:grid;place-items:center}.act b{font-size:11px}.act p{font-size:9px;color:var(--muted);margin:4px 0 0;line-height:1.4}.modal{position:absolute;inset:0;background:rgba(15,23,42,.48);z-index:50;display:none;align-items:flex-end}.modal.show{display:flex}.modalbox{background:var(--card);width:100%;border-radius:27px 27px 0 0;padding:18px;max-height:78%;overflow:auto;animation:sheetup .25s ease}@keyframes sheetup{from{transform:translateY(100%)}to{transform:none}}.modalhead{display:flex;justify-content:space-between;align-items:center}.modalhead h3{margin:0;font-size:16px}.toast{position:absolute;left:18px;right:18px;bottom:88px;background:#0f172a;color:white;padding:12px 14px;border-radius:13px;font-size:10px;font-weight:700;z-index:60;transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s}.toast.show{transform:none;opacity:1}
+.empty{padding:28px 18px;text-align:center;color:var(--muted);font-size:11px}.switch{width:44px;height:25px;border-radius:99px;background:#cbd5e1;padding:3px}.switch:after{content:"";display:block;width:19px;height:19px;background:white;border-radius:50%;transition:.2s}.switch.on{background:var(--blue)}.switch.on:after{transform:translateX(19px)}
+.dark{--bg:#080d17;--card:#111827;--navy:#f8fafc;--muted:#94a3b8;--line:#243244}.dark .status,.dark .bottom{background:rgba(17,24,39,.94)}.dark .ring:after{background:#111827}.dark .search input,.dark input,.dark textarea,.dark select{color:#f8fafc}.dark .setting{color:#f8fafc}.dark .sheet{background:rgba(17,24,39,.96)}.dark .near div{background:#182334}.dark .category .material-symbols-rounded,.dark .quick .ico,.dark .setting .sicon{background:#172744}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="status"><span id="clock">6:09 PM</span><span class="icons"><span class="material-symbols-rounded">signal_cellular_alt</span><span class="material-symbols-rounded">wifi</span><span class="material-symbols-rounded">battery_full</span></span></div>
+  <main class="screen" id="screen">
+
+    <section class="view active" id="home">
+      <header class="header">
+        <div><div class="eyebrow">Friday, 11 September</div><div class="title">Good evening, Citizen</div></div>
+        <button class="icon-btn" onclick="openNotifications()" aria-label="Notifications"><span class="material-symbols-rounded">notifications</span><i class="badge" id="notifBadge">3</i></button>
+      </header>
+      <div class="hero"><h2>See a problem?</h2><p>Report it in seconds. Your evidence helps the right civic department take action faster.</p><button class="primary" onclick="startReport()"><span class="material-symbols-rounded">add</span>REPORT AN ISSUE</button></div>
+      <div class="section-head"><h3>Quick report</h3><button class="link" onclick="startReport()">View all</button></div>
+      <div class="quick">
+        <button onclick="quickReport('Road & Potholes','Pothole','minor')"><span class="ico"><span class="material-symbols-rounded">road</span></span><span>Pothole</span></button>
+        <button onclick="quickReport('Garbage & Waste','Garbage','delete')"><span class="ico"><span class="material-symbols-rounded">delete</span></span><span>Garbage</span></button>
+        <button onclick="quickReport('Streetlights','Streetlight','lightbulb')"><span class="ico"><span class="material-symbols-rounded">lightbulb</span></span><span>Streetlight</span></button>
+        <button onclick="quickReport('Road & Potholes','Road Damage','construction')"><span class="ico"><span class="material-symbols-rounded">construction</span></span><span>Road Damage</span></button>
+        <button onclick="quickReport('Drainage','Drainage','water_damage')"><span class="ico"><span class="material-symbols-rounded">water_damage</span></span><span>Drainage</span></button>
+        <button onclick="quickReport('Water Supply','Water Leak','water_drop')"><span class="ico"><span class="material-symbols-rounded">water_drop</span></span><span>Water Leak</span></button>
+      </div>
+      <div class="section-head"><h3>City civic health</h3><span class="good">Good</span></div>
+      <div class="health"><div class="healthtop"><b>Community pulse</b><span class="trend">↗ 12% this month</span></div><div class="healthbody"><div class="ring"><strong>87</strong></div><div class="stats"><div class="stat"><b>1,284</b><span>Issues reported</span></div><div class="stat"><b>936</b><span>Resolved</span></div><div class="stat"><b>73%</b><span>Resolution</span></div></div></div></div>
+      <div class="section-head"><h3>Recent activity</h3><button class="link" onclick="navigate('reports')">See all</button></div>
+      <div class="cards" id="homeReports"></div>
+    </section>
+
+    <section class="view" id="map">
+      <header class="header"><div><div class="eyebrow">Live civic network</div><div class="title">Issues nearby</div></div><button class="icon-btn" onclick="showToast('Map filters opened')"><span class="material-symbols-rounded">tune</span></button></header>
+      <div class="mapbox">
+        <div class="mapsearch"><span class="material-symbols-rounded">search</span>&nbsp; Search nearby civic issues</div><button class="mapfilter" onclick="showToast('Showing all issue types')"><span class="material-symbols-rounded">layers</span></button>
+        <div class="maproad"></div><div class="maproad r2"></div><div class="maproad r3"></div>
+        <button class="marker m1" onclick="showMapIssue('Pothole','Under Review')"><i class="material-symbols-rounded">road</i></button>
+        <button class="marker m2" onclick="showMapIssue('Streetlight','Assigned')"><i class="material-symbols-rounded">lightbulb</i></button>
+        <button class="marker m3" onclick="showMapIssue('Garbage overflow','Assigned')"><i class="material-symbols-rounded">delete</i></button>
+        <button class="marker m4" onclick="showMapIssue('Road damage','Resolved')"><i class="material-symbols-rounded">construction</i></button>
+        <div class="sheet"><h4>Nearby issues</h4><div class="near"><div><b>Pothole</b><span>120 m · Review</span></div><div><b>Streetlight</b><span>240 m · Assigned</span></div><div><b>Garbage</b><span>380 m · Resolved</span></div></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="reports">
+      <header class="header"><div><div class="eyebrow">Citizen submissions</div><div class="title">My Reports</div></div><button class="icon-btn" onclick="startReport()"><span class="material-symbols-rounded">add</span></button></header>
+      <div class="search"><span class="material-symbols-rounded">search</span><input id="reportSearch" placeholder="Search reports, locations or IDs..." oninput="renderReports()"></div>
+      <div class="chips" id="filterChips">
+        <button class="chip active" onclick="setFilter('All',this)">All</button><button class="chip" onclick="setFilter('Under Review',this)">Under Review</button><button class="chip" onclick="setFilter('Assigned',this)">Assigned</button><button class="chip" onclick="setFilter('In Progress',this)">In Progress</button><button class="chip" onclick="setFilter('Resolved',this)">Resolved</button>
+      </div>
+      <div class="cards" style="margin-top:12px" id="reportsList"></div>
+    </section>
+
+    <section class="view" id="activity">
+      <header class="header"><div><div class="eyebrow">Your civic journey</div><div class="title">Activity</div></div><button class="icon-btn" onclick="markRead()"><span class="material-symbols-rounded">done_all</span></button></header>
+      <div class="activity" id="activityList">
+        <div class="act"><div class="acticon"><span class="material-symbols-rounded">verified</span></div><div><b>Your pothole report was verified</b><p>AI-assisted verification completed · 2 min ago</p></div></div>
+        <div class="act"><div class="acticon"><span class="material-symbols-rounded">assignment_ind</span></div><div><b>Report assigned to Roads Department</b><p>CW-2026-48217 · 1 hour ago</p></div></div>
+        <div class="act"><div class="acticon"><span class="material-symbols-rounded">check_circle</span></div><div><b>Streetlight issue marked resolved</b><p>CW-2026-48192 · Yesterday</p></div></div>
+        <div class="act"><div class="acticon"><span class="material-symbols-rounded">location_on</span></div><div><b>Location captured for your report</b><p>Accuracy ± 8 m · Yesterday</p></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="profile">
+      <header class="header"><div><div class="eyebrow">Citizen account</div><div class="title">Profile</div></div><button class="icon-btn" onclick="showToast('Profile settings')"><span class="material-symbols-rounded">settings</span></button></header>
+      <div class="profilehero"><div class="bigavatar">A</div><h2>Ashish</h2><p>Active Civic Contributor</p><div class="profile-stats"><div><b>12</b><span>Reports</span></div><div><b>8</b><span>Resolved</span></div><div><b>4</b><span>In Progress</span></div></div></div>
+      <div class="section-head"><h3>Achievements</h3></div>
+      <div class="quick" style="grid-template-columns:repeat(3,1fr)"><button><span class="ico"><span class="material-symbols-rounded">flag</span></span><span>First Reporter</span></button><button><span class="ico"><span class="material-symbols-rounded">volunteer_activism</span></span><span>Community Helper</span></button><button><span class="ico"><span class="material-symbols-rounded">workspace_premium</span></span><span>Civic Champion</span></button></div>
+      <div class="section-head"><h3>Settings</h3></div>
+      <div class="settings">
+        <button class="setting" onclick="showToast('Notification preferences opened')"><span class="sicon"><span class="material-symbols-rounded">notifications</span></span><span>Notifications</span><span class="arrow material-symbols-rounded">chevron_right</span></button>
+        <button class="setting" onclick="getLocation()"><span class="sicon"><span class="material-symbols-rounded">location_on</span></span><span>Location</span><span class="arrow material-symbols-rounded">chevron_right</span></button>
+        <button class="setting" onclick="showToast('Your privacy controls are protected')"><span class="sicon"><span class="material-symbols-rounded">lock</span></span><span>Privacy</span><span class="arrow material-symbols-rounded">chevron_right</span></button>
+        <button class="setting" onclick="showToast('Language: English')"><span class="sicon"><span class="material-symbols-rounded">language</span></span><span>Language</span><span class="arrow material-symbols-rounded">chevron_right</span></button>
+        <button class="setting" onclick="showToast('Help center opened')"><span class="sicon"><span class="material-symbols-rounded">help</span></span><span>Help & Support</span><span class="arrow material-symbols-rounded">chevron_right</span></button>
+        <button class="setting" onclick="toggleDark()"><span class="sicon"><span class="material-symbols-rounded">dark_mode</span></span><span>Dark mode</span><span class="switch" id="darkSwitch"></span></button>
+        <button class="setting" onclick="showToast('CivicWatch v1.0 · Demo build')"><span class="sicon"><span class="material-symbols-rounded">info</span></span><span>About CivicWatch</span><span class="arrow material-symbols-rounded">chevron_right</span></button>
+      </div>
+    </section>
+
+    <section class="view" id="reportFlow">
+      <div id="flowContent"></div>
+    </section>
+  </main>
+
+  <nav class="bottom" id="bottomNav">
+    <button class="nav active" onclick="navigate('home')" data-nav="home"><span class="material-symbols-rounded">home</span>HOME</button>
+    <button class="nav" onclick="navigate('map')" data-nav="map"><span class="material-symbols-rounded">map</span>MAP</button>
+    <button class="nav" onclick="navigate('reports')" data-nav="reports"><span class="material-symbols-rounded">description</span>REPORTS</button>
+    <button class="nav" onclick="navigate('activity')" data-nav="activity"><span class="material-symbols-rounded">notifications_active</span>ACTIVITY</button>
+    <button class="nav" onclick="navigate('profile')" data-nav="profile"><span class="material-symbols-rounded">person</span>PROFILE</button>
+  </nav>
+
+  <div class="modal" id="modal"><div class="modalbox" id="modalBox"></div></div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+const key='civicwatch_reports_v1';
+let reports=JSON.parse(localStorage.getItem(key)||'null')||[
+ {id:'CW-2026-48217',title:'Pothole near FC Road',category:'Road & Potholes',location:'FC Road, Pune',status:'Under Review',ai:94,time:'18 min ago',icon:'road',severity:'High'},
+ {id:'CW-2026-48192',title:'Streetlight not working',category:'Streetlights',location:'Shivajinagar, Pune',status:'Assigned',ai:89,time:'Yesterday',icon:'lightbulb',severity:'Medium'},
+ {id:'CW-2026-48076',title:'Garbage overflow',category:'Garbage & Waste',location:'Deccan Gymkhana, Pune',status:'Resolved',ai:91,time:'2 days ago',icon:'delete',severity:'Medium'}
+];
+let filter='All',flow={step:1,category:'',title:'',description:'',severity:'Medium',image:null,ai:null,location:null};
+
+function save(){localStorage.setItem(key,JSON.stringify(reports))}
+function navigate(id){
+ $$('.view').forEach(v=>v.classList.remove('active')); $('#'+id).classList.add('active');
+ $$('.nav').forEach(n=>n.classList.toggle('active',n.dataset.nav===id));
+ $('#bottomNav').style.display=id==='reportFlow'?'none':'grid';
+ $('#screen').scrollTop=0;
+ if(id==='home')renderHome(); if(id==='reports')renderReports();
+}
+function renderHome(){
+ $('#homeReports').innerHTML=reports.slice(0,3).map(reportCard).join('');
+}
+function reportCard(r){return `<button class="card" onclick="openReport('${r.id}')"><span class="catico"><span class="material-symbols-rounded">${r.icon||'report_problem'}</span></span><span class="cardmain"><b>${esc(r.title)}</b><span class="meta">${esc(r.location)} · ${esc(r.time)}</span><span class="statuschip ${statusClass(r.status)}">${r.status}</span><span class="ai">AI ${r.ai}%</span></span><span class="material-symbols-rounded" style="color:#94a3b8">chevron_right</span></button>`}
+function statusClass(s){return s==='Resolved'?'resolved':s==='Assigned'?'assigned':s==='In Progress'?'reported':'review'}
+function esc(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function setFilter(f,el){filter=f;$$('.chip').forEach(x=>x.classList.remove('active'));el.classList.add('active');renderReports()}
+function renderReports(){
+ const q=($('#reportSearch')?.value||'').toLowerCase();
+ const arr=reports.filter(r=>(filter==='All'||r.status===filter)&&[r.id,r.title,r.location,r.category].join(' ').toLowerCase().includes(q));
+ $('#reportsList').innerHTML=arr.length?arr.map(reportCard).join(''):`<div class="empty">No reports match your search.</div>`;
+}
+function openReport(id){
+ const r=reports.find(x=>x.id===id); if(!r)return;
+ $('#modalBox').innerHTML=`<div class="modalhead"><h3>Report details</h3><button class="icon-btn" onclick="closeModal()"><span class="material-symbols-rounded">close</span></button></div>
+ <div class="report-card" style="margin-top:14px"><span class="statuschip ${statusClass(r.status)}">${r.status}</span><h3>${esc(r.title)}</h3><p>${esc(r.category)} · ${esc(r.location)}</p><p><b>${r.id}</b> · ${esc(r.time)}</p><div class="confidence"><span>AI-assisted verification</span><br><strong>${r.ai}%</strong><br><small>Evidence confidence · ${r.severity} severity</small></div>
+ <div class="timeline">${['Reported','Verified','Assigned','In Progress','Resolved'].map((x,i)=>`<div class="tl"><span class="tdot" style="background:${i<=['Reported','Verified','Assigned','In Progress','Resolved'].indexOf(r.status)?'var(--blue)':'#cbd5e1'}"></span><div><b>${x}</b><span>${i===0?'Submitted '+r.time:i===1?'AI-assisted review completed':i===2?'Department notified':i===3?'Work underway':'Awaiting completion'}</span></div></div>`).join('')}</div></div>`;
+ $('#modal').classList.add('show');
+}
+function closeModal(){$('#modal').classList.remove('show')}
+function openNotifications(){
+ $('#modalBox').innerHTML=`<div class="modalhead"><h3>Notifications</h3><button class="icon-btn" onclick="closeModal()"><span class="material-symbols-rounded">close</span></button></div>
+ <div class="activity" style="margin:15px 0 0"><div class="act"><div class="acticon"><span class="material-symbols-rounded">verified</span></div><div><b>Report verified</b><p>Your pothole report has passed AI-assisted verification.</p></div></div><div class="act"><div class="acticon"><span class="material-symbols-rounded">assignment</span></div><div><b>Department assigned</b><p>Roads Department is reviewing CW-2026-48217.</p></div></div><div class="act"><div class="acticon"><span class="material-symbols-rounded">tips_and_updates</span></div><div><b>Civic tip</b><p>Clear photos improve evidence quality and routing.</p></div></div></div>
+ <button class="fullprimary" style="margin-top:14px" onclick="markRead();closeModal()">MARK ALL AS READ</button>`;
+ $('#modal').classList.add('show');
+}
+function markRead(){$('#notifBadge').style.display='none';showToast('All notifications marked as read')}
+function showToast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.remove('show'),2400)}
+function startReport(){flow={step:1,category:'',title:'',description:'',severity:'Medium',image:null,ai:null,location:null};navigate('reportFlow');renderFlow()}
+function quickReport(cat,title,icon){flow={step:2,category:cat,title,description:'',severity:'Medium',image:null,ai:null,location:null};navigate('reportFlow');renderFlow()}
+function renderFlow(){
+ const s=flow.step; let html='';
+ if(s===1)html=flowHeader('Choose issue','Select the problem you want to report.')+`<div class="report-shell"><div class="category-grid">${[
+ ['Road & Potholes','Potholes, cracks and damaged surfaces','road'],
+ ['Garbage & Waste','Overflowing bins and illegal dumping','delete'],
+ ['Streetlights','Broken or unsafe street lighting','lightbulb'],
+ ['Drainage','Blocked or overflowing drains','water_damage'],
+ ['Water Supply','Leaks and water infrastructure','water_drop'],
+ ['Public Infrastructure','Damaged public facilities','account_balance'],
+ ['Traffic & Signals','Signals, signs and traffic issues','traffic'],
+ ['Other','Other civic problems','report_problem']
+].map(c=>`<button class="category" onclick="chooseCategory('${c[0]}','${c[1].split(',')[0]}','${c[2]}')"><span class="material-symbols-rounded">${c[2]}</span><b>${c[0]}</b><small>${c[1]}</small></button>`).join('')}</div></div>`;
+ if(s===2)html=flowHeader('Evidence','Add a clear photo of the civic issue.')+`<div class="report-shell"><div class="camera ${flow.image?'hasimage':''}" id="camera"><video id="video" autoplay playsinline></video>${flow.image?`<img src="${flow.image}" alt="Selected evidence">`:''}<div class="scan"></div><div class="camtop"><button class="circle" onclick="toggleCamera()"><span class="material-symbols-rounded">flash_on</span></button><button class="circle" onclick="switchCamera()"><span class="material-symbols-rounded">flip_camera_ios</span></button></div>${!flow.image?'<div class="camera-center"><span class="material-symbols-rounded">photo_camera</span><div style="font-size:11px;margin-top:5px">Camera ready</div></div>':''}</div><div class="camcontrols"><button class="secondary" onclick="gallery.click()"><span class="material-symbols-rounded">photo_library</span><br>Gallery</button><button class="shutter" onclick="capture()"></button><button class="secondary" onclick="retake()"><span class="material-symbols-rounded">refresh</span><br>Retake</button></div><input id="gallery" type="file" accept="image/*" hidden onchange="fileSelected(event)">${flow.image?`<button class="fullprimary" onclick="analyzeImage()">USE PHOTO & CONTINUE</button>`:`<button class="fullprimary" onclick="startCamera()">OPEN CAMERA</button>`}</div>`;
+ if(s===3)html=flowHeader('Describe the issue','Give civic teams enough context to act.')+`<div class="report-shell"><div class="report-card"><div class="field"><label>ISSUE TITLE</label><input id="issueTitle" value="${esc(flow.title)}" placeholder="e.g. Large pothole near FC Road"></div><div class="field"><label>DESCRIPTION</label><textarea id="issueDesc" maxlength="500" oninput="countChars()">${esc(flow.description)}</textarea><div id="counter" style="font-size:9px;color:#94a3b8;text-align:right;margin-top:4px">0 / 500</div></div><div class="field"><label>SEVERITY</label><div class="severity">${['Low','Medium','High','Critical'].map(x=>`<button class="sev ${flow.severity===x?'active':''}" onclick="pickSeverity('${x}',this)">${x}</button>`).join('')}</div></div><button class="fullprimary" onclick="saveDescription()">CONTINUE</button></div></div>`;
+ if(s===4)html=flowHeader('Confirm location','Use your current device location or choose it manually.')+`<div class="report-shell"><div class="locbox"><div class="locpin"></div></div><div class="locationinfo"><b id="locTitle">${flow.location?'Location detected':'Location not yet detected'}</b><span id="locText">${flow.location?flow.location:'Tap below to request precise device location.'}</span></div><button class="fullprimary" style="margin-top:12px" onclick="getLocation()">USE CURRENT LOCATION</button><button class="secondary" style="width:100%;margin-top:9px" onclick="manualLocation()">CHOOSE LOCATION MANUALLY</button></div>`;
+ if(s===5)html=flowHeader('AI-assisted verification','Reviewing your evidence before submission.')+`<div class="report-shell aiwrap"><div class="aiorb"></div><h3 style="margin:0">Analyzing evidence…</h3><p style="font-size:10px;color:var(--muted)">Checking image relevance, issue class and evidence quality.</p><div class="checks"><div class="check"><span class="material-symbols-rounded ok">check_circle</span>Visual inspection complete</div><div class="check"><span class="material-symbols-rounded ok">check_circle</span>Object classification complete</div><div class="check"><span class="material-symbols-rounded ok">check_circle</span>Issue relevance assessed</div><div class="check"><span class="material-symbols-rounded ok">check_circle</span>Evidence quality checked</div></div>${flow.ai?`<div class="confidence"><small>AI-ASSISTED VERIFICATION</small><br><strong>${flow.ai.confidence}%</strong><br><b>${esc(flow.ai.label)}</b><br><small>${esc(flow.ai.message)}</small></div><button class="fullprimary" style="margin-top:12px" onclick="${flow.ai.valid?'nextStep()':'retake()'}">${flow.ai.valid?'CONTINUE':'UPLOAD CLEARER PHOTO'}</button>`:''}</div>`;
+ if(s===6)html=flowHeader('Final review','Make sure everything looks correct before submitting.')+`<div class="report-shell"><div class="report-card"><span class="statuschip reported">READY TO SUBMIT</span><h3>${esc(flow.title||'Civic issue')}</h3><p><b>Category</b><br>${esc(flow.category)}</p><p><b>Description</b><br>${esc(flow.description||'No additional description')}</p><p><b>Location</b><br>${esc(flow.location||'Location pending')}</p><div class="confidence"><small>AI-ASSISTED VERIFICATION</small><br><strong>${flow.ai?.confidence||0}%</strong><br>${esc(flow.ai?.label||'Evidence reviewed')}</div><p><b>Severity</b><br>${esc(flow.severity)}</p><button class="fullprimary" onclick="submitReport()">SUBMIT REPORT</button></div></div>`;
+ if(s===7)html=`<div class="success"><div class="successmark"><span class="material-symbols-rounded">check</span></div><h2>Report submitted</h2><p style="font-size:11px;color:var(--muted);line-height:1.5">Your report has been successfully registered. You can track its progress from My Reports.</p><div class="idbox"><span>REPORT ID</span><b>${flow.reportId}</b><span style="margin-top:8px;display:block">Expected review · 24–48 hours</span></div><button class="fullprimary" onclick="openReport('${flow.reportId}')">TRACK REPORT</button><button class="secondary" style="width:100%;margin-top:9px" onclick="navigate('home')">BACK TO HOME</button></div>`;
+ $('#flowContent').innerHTML=html;
+ if(s===3)countChars();
+ if(s===2 && flow.image)document.querySelector('#camera').classList.add('hasimage');
+}
+function flowHeader(title,sub){let dots='';for(let i=1;i<=7;i++)dots+=`<div class="step ${i<sStep()?'done':i===sStep()?'current':''}"><span class="dot">${i<sStep()?'✓':i}</span>${i<7?'<span class="line"></span>':''}</div>`;return `<div class="backrow"><button onclick="${flow.step>1?'prevStep()':'navigate(\\'home\\')'}"><span class="material-symbols-rounded">arrow_back</span></button><div><h2>${title}</h2><div style="font-size:9px;color:var(--muted);margin-top:2px">${sub}</div></div></div><div class="steps">${dots}</div>`}
+function sStep(){return flow.step}
+function chooseCategory(cat,title,icon){flow.category=cat;flow.title=title;flow.icon=icon;flow.step=2;renderFlow()}
+function nextStep(){if(flow.step<7){flow.step++;renderFlow()}}
+function prevStep(){if(flow.step>1){flow.step--;renderFlow()}else navigate('home')}
+function startCamera(){
+ if(!navigator.mediaDevices?.getUserMedia){showToast('Camera unavailable — use Gallery instead');return}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false}).then(stream=>{flow.stream=stream;const v=$('#video');v.srcObject=stream;$('#camera').classList.add('live')}).catch(()=>showToast('Camera permission denied — use Gallery instead'))
+}
+function toggleCamera(){showToast('Flash control ready')}
+function switchCamera(){showToast('Camera switched')}
+function capture(){const v=$('#video');if(!v?.videoWidth){showToast('Open camera first or choose Gallery');return}const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);flow.image=c.toDataURL('image/jpeg',.82);stopStream();renderFlow()}
+function stopStream(){if(flow.stream){flow.stream.getTracks().forEach(t=>t.stop());flow.stream=null}}
+function retake(){flow.image=null;flow.ai=null;stopStream();renderFlow()}
+function fileSelected(e){const f=e.target.files[0];if(!f)return;const reader=new FileReader();reader.onload=()=>{flow.image=reader.result;flow.fileName=f.name;renderFlow()};reader.readAsDataURL(f)}
+function analyzeImage(){flow.ai=simulateAI();flow.step=5;renderFlow();setTimeout(()=>{if(!flow.ai)flow.ai=simulateAI();renderFlow()},850)}
+function simulateAI(){
+ const n=(flow.fileName||'').toLowerCase(), c=(flow.category||'').toLowerCase();
+ let confidence=82,label='Civic issue detected',message='Evidence appears relevant to the selected civic category.',valid=true;
+ if(/pothole|road|street|garbage|drain|water|light/.test(n))confidence=94;
+ else if(/cat|dog|selfie|person|food|car|tree|flower|sky|nature/.test(n)){confidence=8;label='No civic issue detected';message='The uploaded image does not appear to contain a recognizable civic issue.';valid=false}
+ else if(c.includes('road'))confidence=94;
+ else if(c.includes('garbage'))confidence=91;
+ else if(c.includes('street'))confidence=89;
+ else if(c.includes('water'))confidence=87;
+ else confidence=80+Math.floor(Math.random()*10);
+ return {confidence,label,message,valid}
+}
+function saveDescription(){const t=$('#issueTitle').value.trim(),d=$('#issueDesc').value.trim();if(!t){showToast('Please add an issue title');return}if(!d){showToast('Please describe the issue');return}flow.title=t;flow.description=d;flow.step=4;renderFlow()}
+function countChars(){const x=$('#issueDesc');if(x)$('#counter').textContent=`${x.value.length} / 500`}
+function pickSeverity(s){flow.severity=s;$$('.sev').forEach(x=>x.classList.toggle('active',x.textContent===s))}
+function getLocation(){
+ if(!navigator.geolocation){manualLocation();return}
+ $('#locTitle')?.textContent; navigator.geolocation.getCurrentPosition(pos=>{
+  const lat=pos.coords.latitude.toFixed(5),lon=pos.coords.longitude.toFixed(5),acc=Math.round(pos.coords.accuracy);
+  flow.location=`Device location · ${lat}, ${lon} · accuracy ± ${acc} m`;flow.step=5;renderFlow();setTimeout(()=>{flow.ai=simulateAI();renderFlow()},700);
+ },()=>showToast('Location permission denied — choose manually'),{enableHighAccuracy:true,timeout:8000})
+}
+function manualLocation(){flow.location='Manually selected location · Pune';flow.step=5;renderFlow();setTimeout(()=>{flow.ai=simulateAI();renderFlow()},700)}
+function submitReport(){
+ const id='CW-'+new Date().getFullYear()+'-'+Math.floor(10000+Math.random()*89999);
+ const r={id,title:flow.title||'Civic issue',category:flow.category,location:flow.location||'Location pending',status:'Under Review',ai:flow.ai?.confidence||0,time:'Just now',icon:flow.icon||'report_problem',severity:flow.severity};
+ reports.unshift(r);save();flow.reportId=id;flow.step=7;renderFlow();showToast('Report registered successfully')
+}
+function showMapIssue(title,status){showToast(`${title} · ${status}`)}
+function toggleDark(){document.body.classList.toggle('dark');const on=document.body.classList.contains('dark');localStorage.setItem('cw_dark',on?'1':'0');$('#darkSwitch').classList.toggle('on',on)}
+if(localStorage.getItem('cw_dark')==='1'){document.body.classList.add('dark');setTimeout(()=>$('#darkSwitch').classList.add('on'),0)}
+function updateClock(){const d=new Date();$('#clock').textContent=d.toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})}
+setInterval(updateClock,30000);updateClock();renderHome();renderReports();
+</script>
+</body>
+</html>
