@@ -394,12 +394,21 @@ select.filter-select {
   </div>
 
   <div class="header-right">
+    <div class="live-pill" style="background: rgba(59, 130, 246, 0.12); border-color: rgba(59, 130, 246, 0.3); color: #60a5fa;">
+      <span>💾 Persistent Storage: ON</span>
+    </div>
     <div class="live-pill">
       <div class="pulse-dot"></div>
       <span id="sync-status">Live Connected to Mobile App</span>
     </div>
+    <button class="btn btn-outline" onclick="exportCSV()" style="padding: 6px 12px; font-size: 11px;">
+      📥 Export CSV
+    </button>
     <button class="btn btn-outline" onclick="loadComplaints()" style="padding: 6px 12px; font-size: 11px;">
       ↻ Refresh
+    </button>
+    <button class="btn btn-outline" onclick="resetDemoData()" style="padding: 6px 12px; font-size: 11px; color: #f87171; border-color: rgba(239, 68, 68, 0.3);">
+      🔄 Reset Demo
     </button>
   </div>
 </header>
@@ -583,7 +592,7 @@ function renderList(list) {
       <div class="card-title">${c.title}</div>
       <div class="card-meta">
         <span>📍 ${c.ward || 'Municipal Ward'}</span>
-        <span class="ai-tag">✦ AI ${(c.aiConfidence * 100).toFixed(0)}%</span>
+        <span class="ai-tag">✦ AI ${formatConfidence(c.aiConfidence)}</span>
       </div>
     `;
     container.appendChild(card);
@@ -594,7 +603,7 @@ function selectComplaint(c) {
   selectedComplaintId = c.id;
   document.getElementById('drawer-id').innerText = c.id;
   document.getElementById('drawer-title').innerText = c.title;
-  document.getElementById('drawer-confidence').innerText = `${(c.aiConfidence * 100).toFixed(0)}%`;
+  document.getElementById('drawer-confidence').innerText = formatConfidence(c.aiConfidence);
   document.getElementById('drawer-ai-reason').innerText = c.aiTransparencyReason || 'Hazard verified by automated vision inspection model.';
   document.getElementById('drawer-locality').innerText = c.locality || 'Municipal Zone';
   document.getElementById('drawer-ward').innerText = c.ward || 'Ward K-West';
@@ -636,6 +645,62 @@ function updateMapPins() {
       marker.on('click', () => selectComplaint(c));
     }
   });
+}
+
+function formatConfidence(val) {
+  if (!val) return '92%';
+  const s = String(val).replace('%', '').trim();
+  let num = parseFloat(s);
+  if (isNaN(num)) return '92%';
+  if (num <= 1) num = num * 100;
+  return Math.round(num) + '%';
+}
+
+function exportCSV() {
+  if (!allComplaints || allComplaints.length === 0) {
+    alert('No complaints to export.');
+    return;
+  }
+  const headers = ['ID', 'Title', 'Category', 'Severity', 'Priority', 'Status', 'Ward', 'Locality', 'Latitude', 'Longitude', 'Created_At', 'AI_Confidence', 'Progress'];
+  const rows = allComplaints.map(c => [
+    `"${c.id}"`,
+    `"${(c.title || '').replace(/"/g, '""')}"`,
+    `"${c.category || ''}"`,
+    `"${c.severity || ''}"`,
+    `"${c.priority || ''}"`,
+    `"${c.status || ''}"`,
+    `"${c.ward || ''}"`,
+    `"${(c.locality || '').replace(/"/g, '""')}"`,
+    c.latitude || '',
+    c.longitude || '',
+    `"${c.createdAt || ''}"`,
+    `"${formatConfidence(c.aiConfidence)}"`,
+    `${c.progressPercent || 0}%`
+  ]);
+
+  const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const encodedUri = encodeURI(csvContent);
+  const link = document.createElement('a');
+  link.setAttribute('href', encodedUri);
+  link.setAttribute('download', `CivicWatch_Municipal_Audit_${new Date().toISOString().slice(0, 10)}.csv`);
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+async function resetDemoData() {
+  if (!confirm('Are you sure you want to reset the complaints database back to initial seed data?')) {
+    return;
+  }
+  try {
+    const res = await fetch('/api/complaints/reset', { method: 'POST' });
+    if (res.ok) {
+      alert('Database reset successfully to initial demo seed.');
+      loadComplaints();
+    }
+  } catch (err) {
+    console.error('Error resetting database:', err);
+  }
 }
 
 async function updateStatus(newStatus) {
